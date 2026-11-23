@@ -173,10 +173,14 @@ which_output_format(const char *arg)
         { "HALG", HALG},
         { "ELALG", ELALG},
         { "elalg", ELALG},
-        { "XLALG", XLALG},
-        { "xlalg", XLALG},
+        { "XOLALGC", XOLALGC},
+        { "xolalgc", XOLALGC},
         { "XOLALG", XOLALG},
         { "xolalg", XOLALG},
+        { "xlalgc", XLALGC},
+        { "XLALGC", XLALGC},
+        { "XLALG", XLALG},
+        { "xlalg", XLALG},
         { "uci", UCI},
         { "cm", CM},
         { "", SOURCE},
@@ -202,8 +206,11 @@ which_output_format(const char *arg)
             if ((format == SAN ||
                  format == ELALG ||
                  format == XLALG ||
-                 format == XOLALG) &&
+                 format == XOLALG ||
+                 format == XLALGC ||
+                 format == XOLALGC) &&
                 (strlen(arg) > format_prefix_len)) {
+                fprintf(stderr, "Format %s %d\n", format_prefix, format);
                 set_output_piece_characters(&arg[format_prefix_len]);
             }
             return format;
@@ -231,6 +238,8 @@ output_file_suffix(OutputFormat format)
         case ELALG:
         case XLALG:
         case XOLALG:
+        case XLALGC:
+        case XOLALGC:
         case UCI:
             return PGN_suffix;
         case EPD:
@@ -510,7 +519,7 @@ print_move_list(FILE *outputfile, unsigned move_number, Boolean white_to_move,
     Boolean print_move_number = TRUE;
     const Move *move = move_details;
     Boolean keepPrinting;
-    int plies;
+    int plies = 2 * (move_number) - 1;;
     /* Keep track of the number of consecutive quiescent moves:
      * captures, Checks and promotion are non-quiescent.
      * @@@ NB: This does not strictly apply to just the main line
@@ -518,8 +527,6 @@ print_move_list(FILE *outputfile, unsigned move_number, Boolean white_to_move,
      */
     unsigned quiescense_count = 0;
 
-    /* Work out the ply depth. */
-    plies = 2 * (move_number) - 1;
     if (!white_to_move) {
         plies++;
     }
@@ -765,12 +772,14 @@ print_move(FILE *outputfile, unsigned move_number, Boolean print_move_number,
                     case ELALG:
                     case XLALG:
                     case XOLALG:
+                    case XLALGC:
+                    case XOLALGC:
                     case UCI:
                     {
                         char algebraic[MAX_MOVE_LEN + 1];
                         size_t ind = 0;
 
-                        if(output_format == XOLALG &&
+                        if((output_format == XOLALG || output_format == XOLALGC) &&
                            (move_details->class == KINGSIDE_CASTLE ||
                             move_details->class == QUEENSIDE_CASTLE)) {
                             strcpy(algebraic, (char *) move_text);
@@ -785,7 +794,9 @@ print_move(FILE *outputfile, unsigned move_number, Boolean print_move_number,
                             /* Prefix with a piece name if ELALG. */
                             if ((output_format == ELALG ||
                                  output_format == XLALG ||
-                                 output_format == XOLALG) &&
+                                 output_format == XOLALG ||
+                                 output_format == XLALGC ||
+                                 output_format == XOLALGC) &&
                                     move_details->class == PIECE_MOVE) {
                                 strcpy(algebraic,
                                         piece_str(move_details->piece_to_move));
@@ -800,18 +811,24 @@ print_move(FILE *outputfile, unsigned move_number, Boolean print_move_number,
 
                                 ind += 2;
                                 if (output_format == XLALG ||
-                                    output_format == XOLALG) {
+                                    output_format == XOLALG ||
+                                    output_format == XLALGC ||
+                                    output_format == XOLALGC) {
                                     /* Add a separating - or x. */
-                                    char separator;
                                     if (move_details->captured_piece != EMPTY) {
-                                        separator = 'x';
+                                        algebraic[ind] = 'x';
+                                        ind++;
+                                        if((output_format == XLALGC ||
+                                            output_format == XOLALGC) && move_details->captured_piece != PAWN) {
+                                            strcpy(&algebraic[ind],
+                                                    piece_str(move_details->captured_piece));
+                                            ind = strlen(algebraic);
+                                        }
                                     }
                                     else {
-                                        separator = '-';
+                                        algebraic[ind] = '-';
+                                        ind++;
                                     }
-                                    sprintf(&algebraic[ind],
-                                            "%c", separator);
-                                    ind++;
                                 }
                                 sprintf(&algebraic[ind],
                                         "%c%c",
@@ -834,7 +851,9 @@ print_move(FILE *outputfile, unsigned move_number, Boolean print_move_number,
                                 case ENPASSANT_PAWN_MOVE:
                                     if (output_format == ELALG ||
 				          output_format == XLALG ||
-					  output_format == XOLALG) {
+					  output_format == XOLALG ||
+                                          output_format == XLALGC ||
+                                          output_format == XOLALGC) {
                                         strcat(algebraic, "ep");
                                         ind += 2;
                                     }
@@ -1354,6 +1373,8 @@ format_game(Game *current_game, FILE *outputfile)
             case ELALG:
             case XLALG:
             case XOLALG:
+            case XLALGC:
+            case XOLALGC:
             case UCI:
                 print_algebraic_game(current_game, outputfile, move_number, white_to_move,
                         final_board);
@@ -1636,6 +1657,10 @@ static void print_FEN_move_list(Game *current_game, FILE *outputfile,
     Boolean keepPrinting;
     /* Work out the ply depth. */
     int plies = 2 * (move_number) - 1;
+    /* Keep track of the number of consecutive quiescent moves:
+     * captures, Checks and promotion are non-quiescent.
+     */
+    unsigned quiescense_count = 0;
 
     if (!white_to_move) {
         plies++;
@@ -1670,6 +1695,19 @@ static void print_FEN_move_list(Game *current_game, FILE *outputfile,
                 white_to_move = TRUE;
             }
             plies++;
+            if (move->captured_piece != EMPTY ||
+                    move->check_status != NOCHECK ||
+                    move->promoted_piece != EMPTY) {
+                quiescense_count = 0;
+            }
+            else {
+                quiescense_count++;
+            }
+            if (GlobalState.output_ply_limit >= 0 &&
+                    plies > GlobalState.output_ply_limit &&
+                    quiescense_count >= GlobalState.quiescence_threshold) {
+                keepPrinting = FALSE;
+            }
         }
         move = move->next;
     }
@@ -1709,7 +1747,7 @@ print_FEN_game(Game *current_game, FILE *outputfile,
             exit(1);
         }
         print_FEN_move_list(current_game, outputfile, move_number, white_to_move,
-                initial_board);
+                            initial_board);
         putc('\n', outputfile);
     }
 }
