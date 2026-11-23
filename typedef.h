@@ -37,9 +37,15 @@
      *            en-passant notation and either - or x between squares for
      *            non-capture and capture moves respectively.
      *     XOLALG: As XLALG but with O-O and O-O-O for castling moves.
+     *     XLALGC, XOLALGC: Include the captured piece letter with XLALG and XOLALG.
      *     UCI: UCI-compatible format - actually LALG.
      */
-typedef enum { SOURCE, SAN, EPD, FEN, CM, LALG, HALG, ELALG, XLALG, XOLALG, UCI } OutputFormat;
+typedef enum {
+    SOURCE, SAN, EPD, FEN, CM,
+    LALG, HALG,
+    ELALG, XLALG, XOLALG, XLALGC, XOLALGC,
+    UCI
+} OutputFormat;
 
     /* Define a type to specify whether a move gives check, checkmate,
      * or nocheck.
