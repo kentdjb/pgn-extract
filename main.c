@@ -108,7 +108,7 @@ StateInfo GlobalState = {
     0,                  /* lower_move_bound */
     10000,              /* upper_move_bound */
     -1,                 /* output_ply_limit (--plylimit) */
-    0,                  /* stability_threshold (--stable) */
+    0,                  /* quiescence_threshold (--quiescent) */
     1,                  /* first */
     ~0,                 /* game_limit */
     0,                  /* maximum_matches */
@@ -145,7 +145,7 @@ StateInfo GlobalState = {
     EITHER_TO_MOVE,     /* whose_move */
     "MATCH",            /* position_match_comment (--markmatches) */
     (char *) NULL,      /* FEN_comment_pattern (-Fpattern) */
-    (char *) NULL, /* FEN_comment_format (--fencommentformat) */
+    (char *) NULL,      /* FEN_comment_format (--fencommentformat) */
     (char *) NULL,      /* drop_comment_pattern (--dropbefore) */
     (char *) NULL,      /* line_number_marker (--linenumbers) */
     (char *) NULL,      /* current_input_file */
