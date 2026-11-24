@@ -315,13 +315,12 @@ read_args_file(const char *infile)
     }
     else {
         ArgType linetype = NO_ARGUMENT_MATCH;
-        ArgType nexttype;
         while ((line = read_line(fp)) != NULL) {
             if (blank_line(line)) {
                 (void) free((void *) line);
                 continue;
             }
-            nexttype = classify_arg(line);
+            ArgType nexttype = classify_arg(line);
             if (nexttype == NO_ARGUMENT_MATCH) {
                 if (*line == argument_prefix[0]) {
                     /* Treat the line as a source file name. */
@@ -529,7 +528,6 @@ classify_arg(const char *line)
                         "Unrecognized argument: %s in the argument file.\n",
                         line);
                 exit(1);
-                return NO_ARGUMENT_MATCH;
         }
     }
     else {
@@ -707,7 +705,7 @@ process_argument(char arg_letter, const char *associated_value)
             /* Bounds on the number of moves to be found.
              * "l#" means less-than-or-equal-to.
              * "g#" means greater-than-or-equal-to.
-             * Otherwise "#" (or "e#") means that number.
+             * Otherwise, "#" (or "e#") means that number.
              */
             /* Equal by default. */
             char which = 'e';
@@ -1751,7 +1749,6 @@ process_long_form_argument(const char *argument, const char *associated_value)
                     "--%s clashes with the -%c flag.\n", argument,
                     DONT_KEEP_VARIATIONS_ARGUMENT);
             exit(1);
-            return 1;
         }
     }
     else if (stringcompare(argument, "stalemate") == 0) {
@@ -1840,7 +1837,6 @@ process_long_form_argument(const char *argument, const char *associated_value)
     else if (stringcompare(argument, "version") == 0) {
         fprintf(GlobalState.logfile, "pgn-extract %s\n", CURRENT_VERSION);
         exit(0);
-        return 1;
     }
     else if(stringcompare(argument, "wtm") == 0) {
         if(GlobalState.whose_move == EITHER_TO_MOVE) {
@@ -1866,7 +1862,6 @@ process_long_form_argument(const char *argument, const char *associated_value)
                 "Unrecognised long-form argument: --%s\n",
                 argument);
         exit(1);
-        return 1;
     }
 }
 
