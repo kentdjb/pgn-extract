@@ -18,7 +18,7 @@
   <div id="banner">
 <h1><a href="https://www.cs.kent.ac.uk/~djb/pgn-extract">pgn-extract</a>:<br />
 A Portable Game Notation (PGN) Manipulator for Chess Games<br />
-Version 26-06 by
+Version 26-07 by
 <a href="https://www.cs.kent.ac.uk/~djb/">David J. Barnes</a><br />
 Now available via github: <a href="https://github.com/kentdjb/pgn-extract/">kentdjb/pgn-extract</a><br />
 </h1>
@@ -303,7 +303,7 @@ of this page before attempting to use pgn-extract in earnest.
       <li>-V - don't include variations in the output. Ordinarily these are retained.
       <li>-wwidth - set width as an approximate line width for output.
       <li>-W - don't rewrite the moves into Standard Algebraic Notation.
-      <li>-W[cm|epd|fen|halg|lalg|elalg|xlalg|xolalg|san|uci] - specify the output format to use.
+      <li>-W[cm|epd|fen|halg|lalg|elalg|xlalg|xolalg|xlalgc|xolalgc|san|uci] - specify the output format to use.
         <ul>
              <li>Default (i.e., without this flag) is SAN.
              <li>-W (without anything following) selects the input format.
@@ -316,7 +316,9 @@ of this page before attempting to use pgn-extract in earnest.
 	     PNBRQK for language specific output, e.g: -WelalgBSLTDK for German.
 	     <li>-Wxlalg[PNBRQK] is enhanced long algebraic with hyphens for non-capture moves and x's for capture moves.
 	     Use the characters PNBRQK for language specific output, e.g: -WxlalgBSLTDK for German.
+	     <li>-Wxlalgc[PNBRQK] is -Wxlalg but with captured pieces named.
 	     <li>-Wxolalg[PNBRQK] is -Wxlalg but with O-O and O-O-O for castling.
+	     <li>-Wxolalgc[PNBRQK] is -Wxolalg but with captured pieces named.
              <li>-Wsan[PNBRQK] Use the characters PNBRQK for language
              specific output, e.g: -WsanBSLTDK for German.
 	     <li>-Wuci is output compatible with the UCI protocol.
@@ -1851,6 +1853,10 @@ in long-algebraic format.
   The purpose of enhanced long algebraic form with hyphens and x's is to further reduce the amount
   of chess-specific knowledge that a post-processing program might need in order to interpret a chess game.
   <li>-Wxolalg is a variation on -Wxlalg that outputs O-O and O-O-O for the castling moves.
+  <li>-Wxlalgc is a variation on -Wxlalg that includes the name of any captured piece (not pawns). Note that this
+  output format cannot be read successfully by pgn-extract.
+  <li>-Wxolalgc is a variation on -Wxolalg that includes the name of any captured piece (not pawns). Note that this
+  output format cannot be read successfully by pgn-extract.
   <li>Using -Wuci causes the moves of the game to be output in
   a format that should close to being suitable for input to a
   <a href="https://wbec-ridderkerk.nl/html/UCIProtocol.html">UCI-compatible</a> engine.
@@ -2578,8 +2584,8 @@ or via
 <p>Copyright © 1994-2026 David J. Barnes<br />
 <a href="mailto:d.j.barnes@kent.ac.uk">d.j.barnes@kent.ac.uk</a><br />
 <a href="https://www.cs.kent.ac.uk/~djb/">https://www.cs.kent.ac.uk/~djb/</a><br />
-Date of this version: 18th July 2026<br>
-Version Number: 26-06<br>
+Date of this version: 24th November 2026<br>
+Version Number: 26-07<br>
 </address>
   </div>
 </div>

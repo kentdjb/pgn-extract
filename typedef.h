@@ -39,6 +39,10 @@
      *     XOLALG: As XLALG but with O-O and O-O-O for castling moves.
      *     XLALGC, XOLALGC: Include the captured piece letter with XLALG and XOLALG.
      *     UCI: UCI-compatible format - actually LALG.
+     *
+     * NB: @@@ The varies ALG options would benefit from being coded via bit patterns to
+     *     capture the relationships between them. That would simplify the testing of the
+     *     required output format in output.c.
      */
 typedef enum {
     SOURCE, SAN, EPD, FEN, CM,
