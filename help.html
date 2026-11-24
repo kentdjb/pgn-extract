@@ -2324,6 +2324,7 @@ a position to be embedded in a comment. By default, only the FEN string will be 
 comment, but the --fencommenformat option allows for the FEN string to be embedded within an alternative
 textual context. The --fencommentformat argument must be followed by a C-style format string that includes a single
 embedded "&#37;s" format specifier. The "&#37;s" will be replaced by the FEN string.
+Use "&#37;&#37;" for a literal percent sign; other format specifiers are not allowed.
 <p>For instance, the following argument would embed the FEN in Wiki-style markup for a hyperlink:
 <pre>pgn-extract -F --fencommentformat "[[&#37;s]]" --output out.pgn games.pgn</pre>
 <p>might result in the following at the end of a game:

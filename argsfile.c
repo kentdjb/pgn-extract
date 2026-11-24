@@ -64,6 +64,7 @@ static const int argument_prefix_len = sizeof (argument_prefix) - 1;
 
 static ArgType classify_arg(const char *line);
 static game_number *extract_game_number_list(const char *number_list);
+static Boolean single_format_specifier(const char *FEN_comment_format);
 static void read_args_file(const char *infile);
 static Boolean set_move_bounds(char bounds_or_ply, char limit, unsigned number);
 
@@ -1165,11 +1166,16 @@ process_long_form_argument(const char *argument, const char *associated_value)
     }
     else if (stringcompare(argument, "fencommentformat") == 0) {
         /* The format to be used when outputting FEN comments.
-         *  The assumption is that it will contain %s embedded in additional
-         *  text. E.g., "[[ %s ]]" for a Wiki-style hyperlink.
+         *  It must contain exactly one %s and may contain escaped percent signs.
          */
         if(*associated_value != '\0') {
-           GlobalState.FEN_comment_format = copy_string(associated_value);
+            if (! single_format_specifier(associated_value)) {
+                fprintf(GlobalState.logfile,
+                        "--%s requires exactly one %%s and no other format specifiers (except %%%% for a literal percent sign).\n",
+                        argument);
+                exit(1);
+            }
+            GlobalState.FEN_comment_format = copy_string(associated_value);
         }
         else {
             fprintf(GlobalState.logfile,
@@ -1986,4 +1992,25 @@ static Boolean set_move_bounds(char bounds_or_ply, char limit, unsigned number)
             break;
     }
     return Ok;
+}
+
+static Boolean single_format_specifier(const char *FEN_comment_format) {
+    unsigned substitutions = 0;
+    Boolean valid = TRUE;
+
+    while (*FEN_comment_format != '\0' && valid) {
+        if (*FEN_comment_format++ == '%') {
+            if (*FEN_comment_format == 's') {
+                substitutions++;
+                FEN_comment_format++;
+            }
+            else if (*FEN_comment_format == '%') {
+                FEN_comment_format++;
+            }
+            else {
+                valid = FALSE;
+            }
+        }
+    }
+    return valid && substitutions == 1;
 }

@@ -39,7 +39,7 @@ all: no-flags-1 no-flags-2 test-7 test-append test-AA test-b test-p \
      test-LL test-checkmate test-n test-NN test-output test-PP test-r \
      test-RR test-s test-SS test-t test-TT test-nounique test-v \
      test-VV test-linelength test-WW test-x test-ZZ test-y test-z test-hash \
-     test-evaluation test-fencomments test-markmatches test-nochecks \
+     test-evaluation test-fencomments test-fencommentformat test-markmatches test-nochecks \
      test-nomovenumbers test-noresults test-notags test-plylimit \
      test-stalemate test-long-line test-plycount test-addhashcode \
      test-selectonly test-fifty test-repetition test-promotion \
@@ -630,6 +630,9 @@ test-fencomments:
 	echo "test-fencomments:"
 	$(PGN_EXTRACT) --fencomments -otest-fencomments-out.pgn --quiet $(INPUT)$(SEP)test-fencomments.pgn
 	$(CMP) test-fencomments-out.pgn $(OUTPUT)$(SEP)test-fencomments-out.pgn
+
+test-fencommentformat:
+	sh test-fencommentformat.sh $(PGN_EXTRACT) $(INPUT)$(SEP)test-fencomments.pgn
 
 # --markmatches
 #     + Input file containing games.
