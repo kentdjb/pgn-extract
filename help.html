@@ -20,7 +20,7 @@
 A Portable Game Notation (PGN) Manipulator for Chess Games<br />
 Version 26-07 by
 <a href="https://www.cs.kent.ac.uk/~djb/">David J. Barnes</a><br />
-Now available via github: <a href="https://github.com/kentdjb/pgn-extract/">kentdjb/pgn-extract</a><br />
+Now available via GitHub: <a href="https://github.com/kentdjb/pgn-extract/">kentdjb/pgn-extract</a><br />
 </h1>
   </div>
 </div>
@@ -272,9 +272,9 @@ of this page before attempting to use pgn-extract in earnest.
       <li>-ffile_list  - file_list contains the list of PGN files to be
             searched - one per line (see <a href="#-f">-f</a>).
       <li>-F[text] - output a FEN string comment after the final (or other selected) move.
-      <li>-h - print a list of command-line options.
+      <li>-h - print a list of command-line options (see <a href="#flag-summary">Flag Summary</a>).
       <li>-Hhash -- match games in which the given Zobrist polyglot hash value occurs.
-      <li>-? - same as --help.
+      <li>-? - same as --help (see <a href="#flag-summary">Flag Summary</a>).
       <li>-llogfile  - Create a new logfile for the diagnostics rather than
                     using stderr (see <a href="#logging">-l</a>).
       <li>-Llogfile  - Append all diagnostics to logfile (see <a href="#logging">-l</a>).
@@ -336,7 +336,7 @@ of this page before attempting to use pgn-extract in earnest.
       <li>--addfencastling - add potentially missing castling rights to FEN tags.
       <li>--addhashcode - output a HashCode tag.
       <li>--addlabeltag - output a MatchLabel tag with FENPattern (see <a href="#FENPattern-t">-t</a>.
-      <li>--addmatchtag - output a MaterialMatch tag (see <a href="#-z">-z</a>)..
+      <li>--addmatchtag - output a MaterialMatch tag (see <a href="#-z">-z</a>).
       <li>--allownullmoves - allow NULL moves in the main line.
       <li>--append - append matched games to an existing output file
             (see <a href="#output">-a</a>).
@@ -383,17 +383,17 @@ of this page before attempting to use pgn-extract in earnest.
       <li>--maxply N - only output games with at N or fewer ply; see <a href="#move-bounds">Setting bounds</a>.
       <li>--nestedcomments - allow nested comments.
       <li>--nobadresults - reject games with inconsistent result indications.
-      <li>--nochecks - don't output + and # after moves.
+      <li>--nochecks - don't output + and # after moves (see <a href="#nochecks">--nochecks</a>).
       <li>--nocomments - see <a href="#-C">-C</a>
       <li>--noduplicates - see <a href="#duplicates">-D</a>
       <li>--nofauxep - don't output ep squares in FEN when the capture is not possible.
       <li>--nomovenumbers - don't output move numbers.
       <li>--nonags - see <a href="#-N">-N</a>
       <li>--noresults - don't output results.
-      <li>--nosetuptags - don't match games with a SetUp tag.
+      <li>--nosetuptags - don't match games with a SetUp tag (see <a href="#setup-tags">Setup Tags</a>).
       <li>--notags - don't output any tags.
       <li>--nounique - see <a href="#-U">-U</a>
-      <li>--onlysetuptags - only match games with a SetUp tag.
+      <li>--onlysetuptags - only match games with a SetUp tag (see <a href="#setup-tags">Setup Tags</a>).
       <li>--output - write matched games to an output file
             (see <a href="#output">-a</a>).
       <li>--piececount N - match games that reach a position with N pieces.
@@ -412,14 +412,21 @@ of this page before attempting to use pgn-extract in earnest.
       <li>--startply N - only start matching after N ply (N &gt;= 1).
       <li>--stopafter N - stop after matching N games (N &gt; 0)
       <li>--summary - report the number of matched games on program exit.
-      <li>--suppressmatched - don't output matched games (see -n).
+      <li>--suppressmatched - don't output matched games (see <a href="#-n">-n</a>).
       <li>--tagsubstr - match in any part of a tag (see <a href="#-T">-T</a> and <a href="#-t">-t</a>).
       <li>--totalplycount - include a tag with the total number of plies in a game.
-      <li>--version - print current version number and exit.
+      <li>--version - print current version number and exit (see <a href="#version">Version information</a>).
       <li>--vanywhere - apply variation matching (-v) through the whole game.
       <li>--wtm - match position only if White is to move (see -t)
       <li>--xroster - don't output tags not included with the -R option (see <a href="#-R">-R</a>).
 </ul>
+
+        <h2 id="version">Version information (--version)</h2>
+        <p>The --version option prints the current version number and then exits the program.</p>
+        <p>pgn-extract remains under development and the version number is a combination of
+        the two-digit year of release and two-digit sequential release number within that year.
+        Not all versions have a public release but all significant changes result in an increase
+        in version number. Brief details of changes can be found in <a href="changes.html">the changes file</a>.</p>
 
 <h2 id="usage">Usage and flags/command-line arguments</h2>
 <p>pgn-extract takes an arbitrary number of game scores as input and outputs
@@ -434,7 +441,8 @@ pgn-extract [flags] [input-game-files]
 
 <p>In its simplest form, calling pgn-extract with no arguments will cause
 it to read games from its standard input, check them and reproduce those
-without errors in SAN notation on its standard output.
+without errors in SAN notation on its standard output. It will report any errors
+        found to standard error output.
 
 <h2 id="input">Game input format</h2>
 <p>This program's principal aim is to be able to read PGN files and output
@@ -559,7 +567,7 @@ pgn-extract -Llog.txt file.pgn
 
 <h2 id="variations">Variations (-H, -x, -v, --vanywhere and -P)</h2>
 <p>There are multiple ways to identify opening variations of interest:
-using a Polglot hashcode (<a href="#-H">the -H flag </a>),
+using a Polyglot hashcode (<a href="#-H">the -H flag </a>),
 via move sequences reaching a particular position (the <a href="#-x">-x</a> flag) and
 textually-specific move sequences (the <a href="#-v">-v, --vanywhere</a> and <a href="#-P">-P</a> flags).
 <p>
@@ -714,7 +722,7 @@ The sequence:
 <pre>
 d4 * c4 * Nc3 *
 </pre>
-<p>will pick up Nimzo-Indian, Grunfeld, King's Indian, etc. defences.
+<p>will pick up Nimzo-Indian, Grünfeld, King's Indian, etc. defences.
 This notation is not possible with <a href="#-x">positional variations</a>.
 
 <p>In addition, the character '!' may be used in front of any move to
@@ -1390,7 +1398,7 @@ Player "Tal"
 <p>Notice that no colon should be present on the lines following the
 flag line.
 In the following example, we select games won by Tal as White
-reaching a particular position in the Caro Kann:
+reaching a particular position in the Caro-Kann:
 <pre>
 :-t
 White "Tal"
@@ -1814,11 +1822,11 @@ finer granularity if more than two digits have been used in the classification
 of a game.
 
 <h2 id="-S">Soundex matching (-S)</h2>
-<p>There is a simple soundex algorithm available that attempts soundex
+<p>There is a simple Soundex algorithm available that attempts Soundex
 matches on White, Black, Site, Event, and Annotator tags if the -S flag
 is used in combination with either the <a href="#-t">-t flag</a> or
 the <a href="#-T">-T flag</a>.  The -S flag should
-precede all -t and -T arguments.  It should be noted that the soundex
+precede all -t and -T arguments.  It should be noted that the Soundex
 matching does produce false matches.
 
 <h2 id="-w">Output line length (-w or --linelength)</h2>
@@ -1903,6 +1911,9 @@ It provides the equivalent of using the following multiple arguments:
 <pre>
 -Wlalg -C -N -V -w5000 --nomovenumbers --nochecks
 </pre>
+
+        <p id="nochecks">The --nochecks option suppresses '+' and '#' check and
+        checkmate annotations from moves. This option is implied by -Wuci.</p>
 
 <p>Use the --noresults and --notags options if tags and results are also
 to be removed.
@@ -2294,7 +2305,7 @@ pgn-extract --addfideidtags idtags.tsv games.pgn
     The default evaluation is a simplified version of
     <a href="https://en.wikipedia.org/wiki/Claude_Shannon">Shannon's board
         evaluation</a>. In this case, the evaluation is the difference between the
-    value of White's position and Black's, where the value of a position is
+    value of White's position and Black's. The value of a position is
     a weighted sum of the pieces plus a multiplier (0.1) applied to
     the number of available moves for that player.
 
