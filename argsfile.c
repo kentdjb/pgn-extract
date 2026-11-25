@@ -561,10 +561,12 @@ process_argument(char arg_letter, const char *associated_value)
             if (GlobalState.ECO_level > 0) {
                 fprintf(GlobalState.logfile, "-%c conflicts with -E\n",
                         arg_letter);
+                exit(1);
             }
             else if (GlobalState.games_per_file > 0) {
                 fprintf(GlobalState.logfile, "-%c conflicts with -#\n",
                         arg_letter);
+                exit(1);
             }
             else if (GlobalState.output_filename != NULL) {
                 fprintf(GlobalState.logfile,
@@ -660,7 +662,7 @@ process_argument(char arg_letter, const char *associated_value)
             else if ((level < MIN_ECO_LEVEL) || (level > MAX_ECO_LEVEL)) {
                 fprintf(GlobalState.logfile,
                         "-%c level should be between %u and %u.\n",
-                        MIN_ECO_LEVEL, MAX_ECO_LEVEL, arg_letter);
+                        arg_letter, MIN_ECO_LEVEL, MAX_ECO_LEVEL);
                 exit(1);
             }
             else {
@@ -1087,6 +1089,7 @@ process_long_form_argument(const char *argument, const char *associated_value)
 	}
 	else {
 	    fprintf(GlobalState.logfile, "%s conflicts with previous setting of white to move.\n", argument);
+	    exit(1);
 	}
 	return 1;
     }
@@ -1193,7 +1196,7 @@ process_long_form_argument(const char *argument, const char *associated_value)
             GlobalState.output_FEN_string = FALSE;
         }
         else {
-            fprintf(GlobalState.logfile, "--%s conflicts with -%cpattern", 
+            fprintf(GlobalState.logfile, "--%s conflicts with -%cpattern\n",
                     argument, OUTPUT_FEN_STRING_ARGUMENT);
         }
         return 1;
@@ -1538,7 +1541,7 @@ process_long_form_argument(const char *argument, const char *associated_value)
     }
     else if (stringcompare(argument, "nosetuptags") == 0) {
         if (GlobalState.setup_status != SETUP_TAG_OK) {
-            fprintf(GlobalState.logfile, "--%s conflicts with --onlysetuptagso\n", argument);
+            fprintf(GlobalState.logfile, "--%s conflicts with --onlysetuptags\n", argument);
             exit(1);
         }
         GlobalState.setup_status = NO_SETUP_TAG;
@@ -1850,6 +1853,7 @@ process_long_form_argument(const char *argument, const char *associated_value)
 	}
 	else {
 	    fprintf(GlobalState.logfile, "%s conflicts with previous setting of black to move.\n", argument);
+	    exit(1);
 	}
 	return 1;
     }
