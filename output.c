@@ -1531,11 +1531,18 @@ print_algebraic_game(Game *current_game, FILE *outputfile,
         /* Need to take account of splitting output over multiple files. */
         Boolean comma_needed;
         if (GlobalState.games_per_file == 0) {
-            comma_needed = GlobalState.num_games_matched > 1;
+            comma_needed = outputfile == GlobalState.duplicate_file ? 
+                    GlobalState.num_duplicate_games > 1 :
+                    GlobalState.num_games_matched > 1;
         }
         else {
-            comma_needed = GlobalState.games_per_file > 1 &&
-                    (GlobalState.num_games_matched % GlobalState.games_per_file) != 1;
+            if(outputfile == GlobalState.duplicate_file) {
+                comma_needed = GlobalState.num_duplicate_games > 1;
+            }
+            else {
+                comma_needed = GlobalState.games_per_file > 1 &&
+                        (GlobalState.num_games_matched % GlobalState.games_per_file) != 1;
+            }
         }
         if (comma_needed) {
             fputs(",\n", outputfile);

@@ -103,6 +103,7 @@ StateInfo GlobalState = {
     0,                  /* num_games_processed */
     0,                  /* num_games_matched */
     0,                  /* num_non_matching_games */
+    0,                  /* num_duplicate_games */
     0,                  /* games_per_file (-#) */
     1,                  /* next_file_number */
     0,                  /* lower_move_bound */
@@ -437,9 +438,24 @@ main(int argc, char *argv[])
         if(GlobalState.num_games_matched > 0) {
             fputs("\n]\n", GlobalState.outputfile);
         }
-        if(GlobalState.non_matching_file != NULL &&
-                GlobalState.num_non_matching_games > 0) {
-            fputs("\n]\n", GlobalState.non_matching_file);
+        else {
+            fputs("[]\n", GlobalState.outputfile);
+        }
+        if(GlobalState.non_matching_file != NULL) {
+            if(GlobalState.num_non_matching_games > 0) {
+                fputs("\n]\n", GlobalState.non_matching_file);
+            }
+            else {
+                fputs("[]\n", GlobalState.non_matching_file);
+            }
+        }
+        if(GlobalState.duplicate_file != NULL) {
+            if(GlobalState.num_duplicate_games > 0) {
+                fputs("\n]\n", GlobalState.duplicate_file);
+            }
+            else {
+                fputs("[]\n", GlobalState.duplicate_file);
+            }
         }
     }
 

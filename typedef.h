@@ -332,6 +332,8 @@ typedef struct {
     unsigned long num_games_matched;
     /* Number of non-matched games so far. */
     unsigned long num_non_matching_games;
+    /* Number of duplicate games so far. */
+    unsigned long num_duplicate_games;
     /* How many games to store in each file. */
     unsigned games_per_file;
     /* Which is the next file number. */

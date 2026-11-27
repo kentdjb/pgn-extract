@@ -351,8 +351,12 @@ select_output_file(StateInfo *GameState, const char *eco)
                         eco);
             }
         }
-        else if (GlobalState.json_format && GameState->num_games_matched == 1) {
-            fputs("[\n", GlobalState.outputfile);
+        else if (GlobalState.json_format) {
+            if(GameState->outputfile != GlobalState.duplicate_file) {
+                if(GameState->num_games_matched == 1) {
+                    fputs("[\n", GlobalState.outputfile);
+                }
+            }
         }
         else {
         }
@@ -765,18 +769,16 @@ parse_opt_NAG_list(Move *move_details)
 {
     while (current_symbol == NAG) {
         Nag *details = (Nag *) malloc_or_die(sizeof(*details));
-        details->text = NULL;
-        details->comments = NULL;
+        details->text = save_string_list_item(NULL,  yylval.token_string);
         details->next = NULL;
-        do {
-            details->text = save_string_list_item(details->text, yylval.token_string);
-            current_symbol = next_token();
-        } while(current_symbol == NAG);
+
+        current_symbol = next_token();
         details->comments = parse_opt_comment_list();
         if(move_details->NAGs == NULL) {
             move_details->NAGs = details;
         }
         else {
+            /* Keep the NAGs in sequence. */
             Nag *nextNAG = move_details->NAGs;
             while(nextNAG->next != NULL) {
                 nextNAG = nextNAG->next;
@@ -1286,21 +1288,25 @@ deal_with_game(Move *move_list, unsigned long start_line, unsigned long end_line
                     static const char *last_input_file = NULL;
 
                     outputfile = GlobalState.duplicate_file;
+                    GlobalState.num_duplicate_games++;
+                    if(GlobalState.json_format && GlobalState.num_duplicate_games == 1) {
+                        fputs("[\n", outputfile);
+                    }
                     if ((last_input_file != GlobalState.current_input_file) &&
                             (GlobalState.current_input_file != NULL)) {
-                        if(GlobalState.keep_comments) {
+                        last_input_file = GlobalState.current_input_file;
+                        if(GlobalState.keep_comments && ! GlobalState.json_format) {
                             /* Record which file this and succeeding
                              * duplicates come from.
                              */
                             print_str(outputfile, "{ From: ");
                             print_str(outputfile,
-                                    GlobalState.current_input_file);
+                                      GlobalState.current_input_file);
                             print_str(outputfile, " }");
                             terminate_line(outputfile);
                         }
-                        last_input_file = GlobalState.current_input_file;
                     }
-                    if(GlobalState.keep_comments) {
+                    if(GlobalState.keep_comments && ! GlobalState.json_format) {
                         print_str(outputfile, "{ First found in: ");
                         print_str(outputfile, original_filename);
                         print_str(outputfile, " }");
