@@ -104,6 +104,7 @@ StateInfo GlobalState = {
     0,                  /* num_games_matched */
     0,                  /* num_non_matching_games */
     0,                  /* num_duplicate_games */
+    0,                  /* num_games_in_main_output */
     0,                  /* games_per_file (-#) */
     1,                  /* next_file_number */
     0,                  /* lower_move_bound */
@@ -435,7 +436,7 @@ main(int argc, char *argv[])
 
     /* @@@ I would prefer this to be somewhere else. */
     if (GlobalState.json_format && !GlobalState.check_only) {
-        if(GlobalState.num_games_matched > 0) {
+        if(GlobalState.num_games_in_main_output > 0) {
             fputs("\n]\n", GlobalState.outputfile);
         }
         else {

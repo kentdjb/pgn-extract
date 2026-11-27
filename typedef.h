@@ -334,6 +334,10 @@ typedef struct {
     unsigned long num_non_matching_games;
     /* Number of duplicate games so far. */
     unsigned long num_duplicate_games;
+    /* Number of games written to the main output, excluding duplicates
+     * diverted to the duplicates file.
+     */
+    unsigned long num_games_in_main_output;
     /* How many games to store in each file. */
     unsigned games_per_file;
     /* Which is the next file number. */

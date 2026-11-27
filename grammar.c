@@ -317,12 +317,12 @@ select_output_file(StateInfo *GameState, const char *eco)
 {
     if (GameState->games_per_file > 0) {
         if (GameState->games_per_file == 1 ||
-                (GameState->num_games_matched % GameState->games_per_file) == 1) {
+                (GameState->num_games_in_main_output % GameState->games_per_file) == 1) {
             /* Time to open the next one. */
             char filename[FILENAME_LENGTH];
 
             if (GameState->outputfile != NULL) {
-                if (GlobalState.json_format && GameState->num_games_matched != 1) {
+                if (GlobalState.json_format && GameState->num_games_in_main_output != 1) {
                     /* Terminate the output of the previous file. */
                     fputs("\n]\n", GlobalState.outputfile);
                 }
@@ -351,12 +351,8 @@ select_output_file(StateInfo *GameState, const char *eco)
                         eco);
             }
         }
-        else if (GlobalState.json_format) {
-            if(GameState->outputfile != GlobalState.duplicate_file) {
-                if(GameState->num_games_matched == 1) {
-                    fputs("[\n", GlobalState.outputfile);
-                }
-            }
+        else if (GlobalState.json_format && GameState->num_games_in_main_output == 1) {
+            fputs("[\n", GlobalState.outputfile);
         }
         else {
         }
@@ -1279,12 +1275,16 @@ deal_with_game(Move *move_list, unsigned long start_line, unsigned long end_line
             }
             if(output_the_game) {
                 /* This game is to be kept and output. */
-                FILE *outputfile = select_output_file(&GlobalState,
-                        current_game.tags[ECO_TAG]);
+                FILE *outputfile;
 
                 /* See if we wish to separate out duplicates. */
-                if ((original_filename != NULL) &&
-                        (GlobalState.duplicate_file != NULL)) {
+                if ((original_filename == NULL) ||
+                        (GlobalState.duplicate_file == NULL)) {
+                    GlobalState.num_games_in_main_output++;
+                    outputfile = select_output_file(&GlobalState,
+                            current_game.tags[ECO_TAG]);
+                }
+                else {
                     static const char *last_input_file = NULL;
 
                     outputfile = GlobalState.duplicate_file;
