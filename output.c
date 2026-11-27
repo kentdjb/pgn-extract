@@ -210,7 +210,6 @@ which_output_format(const char *arg)
                  format == XLALGC ||
                  format == XOLALGC) &&
                 (strlen(arg) > format_prefix_len)) {
-                fprintf(stderr, "Format %s %d\n", format_prefix, format);
                 set_output_piece_characters(&arg[format_prefix_len]);
             }
             return format;
