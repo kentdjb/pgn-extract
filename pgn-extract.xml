@@ -7,6 +7,23 @@
   <description>A Portable Game Notation (PGN) manipulator</description>
 
   <item>
+    <title>Version 26-08</title>
+    <link>https://www.cs.kent.ac.uk/~djb/pgn-extract/pgn-extract-26-08.tgz</link>
+    <description>C source code for version 26-08.
+    64-bit windows binary available from the home page.
+    New in this version:
+    Fixes to the interaction between -# and -d.
+    Fixed -Wfen with --plylimit so that the plies output are now limited.
+    Addition of the machine-readable arguments.json to support programs that might wish
+    to integrate pgn-extract into their functionality.
+    Improvements to the output from the --json option.
+    Added -Wxlalgc and -Wxolalgc to include a captured piece in long algebraic moves.
+    </description>
+    <guid isPermaLink="false">pgn-extract-26-08-announce</guid>
+    <pubDate>27 Nov 2026 20:00:00 GMT</pubDate>
+  </item>
+
+  <item>
     <title>Version 26-04</title>
     <link>https://www.cs.kent.ac.uk/~djb/pgn-extract/pgn-extract-26-04.tgz</link>
     <description>C source code for version 26-04.

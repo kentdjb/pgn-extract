@@ -18,7 +18,7 @@
   <div id="banner">
 <h1><a href="https://www.cs.kent.ac.uk/~djb/pgn-extract">pgn-extract</a>:<br />
 A Portable Game Notation (PGN) Manipulator for Chess Games<br />
-Version 26-07 by
+Version 26-08 by
 <a href="https://www.cs.kent.ac.uk/~djb/">David J. Barnes</a><br />
 Now available via GitHub: <a href="https://github.com/kentdjb/pgn-extract/">kentdjb/pgn-extract</a><br />
 </h1>
@@ -137,6 +137,7 @@ the binary working, there is <a href="https://www.cs.kent.ac.uk/~djb/pgn-extract
     <li>Output features:
       <ul>
         <li><a href="#-W">Output format and language (-W)</a>, e.g., SAN, UCI, long algebraic.
+        <li><a href="#json">Output games in JSON format (--json)</a>.
         <li>Output files:
             <ul>
             <li><a href="#output">Where games are output (-o, --output, -a, --append)</a>
@@ -366,6 +367,7 @@ of this page before attempting to use pgn-extract in earnest.
       <li>--hashcomments - output a polyglot hashcode comment after each move.
       <li>--help - see <a href="#flag-summary">-h</a>
       <li>--higherratedwinner - match only if the winner has the higher rating
+      <li>--json - output the game in JSON format.
       <li>--keepbroken - retain games with errors.
       <li>--lichesscommentfix - move comments at the start of a variation to after the first move of the variation.
       <li>--linelength - see <a href="#-w">-w</a>
@@ -1921,6 +1923,14 @@ to be removed.
 <p>-Wcm is an obsolete legacy flag and
 outputs the moves in what I believe to be (or used to be) ChessMaster format.
 
+<h2 id="json">Output in JSON format</h2>
+<p>The --json option makes an attempt to format each game in a simple JSON format. For example, the moves
+are represented like this:
+<pre>
+"Moves":[{ "move" : "a3", "nags" : ["$6"]  }]
+</pre>
+<p>Be aware that there are still some rough edges to this option, particularly when combined with other options.
+
 <h2 id="commented">Only output games with at least one comment (--commented)</h2>
 <p>The --commented flag suppresses games that have no comments.
 
@@ -2596,8 +2606,8 @@ or via
 <p>Copyright © 1994-2026 David J. Barnes<br />
 <a href="mailto:d.j.barnes@kent.ac.uk">d.j.barnes@kent.ac.uk</a><br />
 <a href="https://www.cs.kent.ac.uk/~djb/">https://www.cs.kent.ac.uk/~djb/</a><br />
-Date of this version: 24th November 2026<br>
-Version Number: 26-07<br>
+Date of this version: 74th November 2026<br>
+Version Number: 26-08<br>
 </address>
   </div>
 </div>
