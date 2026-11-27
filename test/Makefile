@@ -535,6 +535,10 @@ test-WW:
 	$(CMP) test-WWxlalg-out.pgn $(OUTPUT)$(SEP)test-WWxlalg-out.pgn
 	$(PGN_EXTRACT) -Wxolalg -otest-WWxolalg-out.pgn --quiet $(INPUT)$(SEP)test-ucW.pgn
 	$(CMP) test-WWxolalg-out.pgn $(OUTPUT)$(SEP)test-WWxolalg-out.pgn
+	$(PGN_EXTRACT) -Wxlalgc -otest-WWxlalgc-out.pgn --quiet $(INPUT)$(SEP)test-ucW.pgn
+	$(CMP) test-WWxlalgc-out.pgn $(OUTPUT)$(SEP)test-WWxlalgc-out.pgn
+	$(PGN_EXTRACT) -Wxolalgc -otest-WWxolalgc-out.pgn --quiet $(INPUT)$(SEP)test-ucW.pgn
+	$(CMP) test-WWxolalgc-out.pgn $(OUTPUT)$(SEP)test-WWxolalgc-out.pgn
 	$(PGN_EXTRACT) -WsanBSLTDK -otest-WWdeutsch-out.pgn --quiet $(INPUT)$(SEP)test-ucW.pgn
 	$(CMP) test-WWdeutsch-out.pgn $(OUTPUT)$(SEP)test-WWdeutsch-out.pgn
 	$(PGN_EXTRACT) -Wuci -otest-WWuci-out.pgn --quiet $(INPUT)$(SEP)test-ucW.pgn
