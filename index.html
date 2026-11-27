@@ -93,10 +93,12 @@ get the full lists of arguments.
 <h2>Most recent changes</h2>
 <p>These are the main changes in this version:
 <ul>
-    <li><p>Further arguments added: --piececount, --addelotags, --addplayeridtags and --fencommentformat.
-    <li><p>Fixed a bug with -Wxolalg format.
-    <li><p>ECO classification changed slightly to take into account which player is to move.
-    <li><p>Added insufficient material to --fixresulttags.
+<li><p>Fixes to the interaction between -# and -d.
+<li><p>Fixed -Wfen with --plylimit so that the plies output are now limited.
+<li><p>Addition of the machine-readable arguments.json to support programs that might wish
+to integrate pgn-extract into their functionality.
+<li><p>Improvements to the output from the --json option.
+<li><p>Added -Wxlalgc and -Wxolalgc to include a captured piece in long algebraic moves.
 </ul>
 
 <h2>Available Files</h2>
@@ -107,8 +109,7 @@ href="https://www.cs.kent.ac.uk/~djb/pgn-extract/pgn-extract-26-08.tgz">pgn-extr
 or
 <a
 href="https://www.cs.kent.ac.uk/~djb/pgn-extract/pgn-extract-26-08.zip">pgn-extract-26-08.zip</a>.
-Alternatively, a Windows
-<a href="https://www.cs.kent.ac.uk/~djb/pgn-extract/pgn-extract.exe">64-bit binary</a> is also available.
+A Windows 64-bit binary is also available from the table below.
 </p>
     <table>
     <tr>
@@ -158,12 +159,18 @@ Alternatively, a Windows
     </tr>
 
     <tr>
+    <td><a href="https://www.cs.kent.ac.uk/~djb/pgn-extract/arguments.json">arguments.json</a></td>
+    <td>Machine-readable JSON description of the program's command-line arguments.</td>
+    <td>&nbsp;</td>
+    </tr>
+
+    <tr>
     <td><a href="https://www.cs.kent.ac.uk/~djb/pgn-extract/COPYING">COPYING</a></td>
     <td>GNU General Public License (version 3).</td>
     <td>&nbsp;</td>
     </tr>
     </table>
-
+<p />
 <h2>Blog post about data mining with pgn-extract</h2>
 <p>In October 2018 I wrote <a href="http://blogs.kent.ac.uk/djb/2018/10/14/data-mining-with-pgn-extract/">blog post</a>
 about using pgn-extract to mine a PGN database. 
