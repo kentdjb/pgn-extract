@@ -42,7 +42,7 @@
 #include "fenmatcher.h"
 #include "playerhashtable.h"
 
-#define CURRENT_VERSION "v26-08"
+#define CURRENT_VERSION "v26-09"
 #define URL "https://www.cs.kent.ac.uk/people/staff/djb/pgn-extract/"
 
 /* The prefix of the arguments allowed in an argsfile.
@@ -241,8 +241,8 @@ usage_and_exit(void)
         "--materialz material - material is a string describing a material balance; see -z",
         "--minmoves N - only output games with at least N moves.",
         "--minply N - only output games with at least N ply.",
-        "--maxmoves N - only output games with at N or fewer moves.",
-        "--maxply N - only output games with at N or fewer ply.",
+        "--maxmoves N - only output games with at most N or fewer moves.",
+        "--maxply N - only output games with at most N or fewer ply.",
         "--nestedcomments - allow nested comments.",
         "--nobadresults - reject games with inconsistent result indications.",
         "--nochecks - don't output + and # after moves.",
@@ -1286,6 +1286,28 @@ process_long_form_argument(const char *argument, const char *associated_value)
         }
         return 2;
     }
+    else if (stringcompare(argument, "gamelimit") == 0) {
+        /* Extract the number. */
+        unsigned long number = 0;
+
+        if (sscanf(associated_value, "%lu", &number) == 1) {
+            if(number >= GlobalState.first_game_number) {
+                GlobalState.game_limit = number;
+            }
+            else {
+                fprintf(GlobalState.logfile,
+                        "--%s %lu is incompatible with --firstgame %lu.\n",
+                        argument, number, GlobalState.first_game_number);
+                exit(1);
+            }
+        }
+        else {
+            fprintf(GlobalState.logfile,
+                    "--%s requires a number following it.\n", argument);
+            exit(1);
+        }
+        return 2;
+    }
     else if (stringcompare(argument, "hashcomments") == 0) {
         /* Output a hashcode comment after each move. */
         GlobalState.add_hashcode_comments = TRUE;
@@ -1435,28 +1457,6 @@ process_long_form_argument(const char *argument, const char *associated_value)
 
         if (sscanf(associated_value, "%u", &number) == 1) {
             set_move_bounds(MOVE_BOUNDS_ARGUMENT, 'l', number);
-        }
-        else {
-            fprintf(GlobalState.logfile,
-                    "--%s requires a number following it.\n", argument);
-            exit(1);
-        }
-        return 2;
-    }
-    else if (stringcompare(argument, "gamelimit") == 0) {
-        /* Extract the number. */
-        unsigned long number = 0;
-
-        if (sscanf(associated_value, "%lu", &number) == 1) {
-            if(number >= GlobalState.first_game_number) {
-                GlobalState.game_limit = number;
-            }
-            else {
-                fprintf(GlobalState.logfile,
-                        "--%s %lu is incompatible with --firstgame %lu.\n",
-                        argument, number, GlobalState.first_game_number);
-                exit(1);
-            }
         }
         else {
             fprintf(GlobalState.logfile,
@@ -1964,28 +1964,32 @@ static Boolean set_move_bounds(char bounds_or_ply, char limit, unsigned number)
                     bounds_or_ply == MOVE_BOUNDS_ARGUMENT ? 2 * number : number;
             Ok = TRUE;
             break;
-        case 'l':
-            if (number <= GlobalState.upper_move_bound) {
-                GlobalState.lower_move_bound =
-                        bounds_or_ply == MOVE_BOUNDS_ARGUMENT ? 2 * (number - 1) + 1 : number;
-                Ok = TRUE;
-            }
-            else {
-                fprintf(GlobalState.logfile,
-                        "Lower bound of ply limit is greater than the upper bound: bound ignored.\n");
-                Ok = FALSE;
+        case 'l': {
+                const unsigned lower_bound =
+                    bounds_or_ply == MOVE_BOUNDS_ARGUMENT ? 2 * (number - 1) + 1 : number;
+                if (lower_bound <= GlobalState.upper_move_bound) {
+                    GlobalState.lower_move_bound = lower_bound;
+                    Ok = TRUE;
+                }
+                else {
+                    fprintf(GlobalState.logfile,
+                            "Lower bound of ply limit is greater than the upper bound: bound ignored.\n");
+                    Ok = FALSE;
+                }
             }
             break;
-        case 'u':
-            if (number >= GlobalState.lower_move_bound) {
-                GlobalState.upper_move_bound =
-                        bounds_or_ply == MOVE_BOUNDS_ARGUMENT ? 2 * number : number;
-                Ok = TRUE;
-            }
-            else {
-                fprintf(GlobalState.logfile,
-                        "Upper bound of ply limit is smaller than the lower bound: bound ignored.\n");
-                Ok = FALSE;
+        case 'u': {
+                const unsigned upper_bound =
+                    bounds_or_ply == MOVE_BOUNDS_ARGUMENT ? 2 * number : number;
+                if (upper_bound >= GlobalState.lower_move_bound) {
+                    GlobalState.upper_move_bound = upper_bound;
+                    Ok = TRUE;
+                }
+                else {
+                    fprintf(GlobalState.logfile,
+                            "Upper bound of ply limit is smaller than the lower bound: bound ignored.\n");
+                    Ok = FALSE;
+                }
             }
             break;
         default:
@@ -1998,6 +2002,10 @@ static Boolean set_move_bounds(char bounds_or_ply, char limit, unsigned number)
     return Ok;
 }
 
+/*
+ * Check that FEN_comment_format contains only a single %s
+ * format specifier.
+ */
 static Boolean single_format_specifier(const char *FEN_comment_format) {
     unsigned substitutions = 0;
     Boolean valid = TRUE;
