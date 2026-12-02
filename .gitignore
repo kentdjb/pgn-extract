@@ -1,2 +1,6 @@
 tre-master/
 build/
+gamefiles/
+mingw-libs/
+fide-data/
+.idea/
