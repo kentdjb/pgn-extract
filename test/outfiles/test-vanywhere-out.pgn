@@ -1,0 +1,10 @@
+[Event "Vanywhere 1"]
+[Site "Test"]
+[Date "2020.06.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e5 2. Bc4 Nc6 3. Nf3 Nf6 *
+

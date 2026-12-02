@@ -1,0 +1,21 @@
+[Event "Repeat 3"]
+[Site "Test"]
+[Date "2020.08.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 1/2-1/2
+
+[Event "Repeat 5"]
+[Site "Test"]
+[Date "2020.08.02"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nf3 Nf6 6. Ng1 Ng8 7. Nf3
+Nf6 8. Ng1 Ng8 1/2-1/2
+

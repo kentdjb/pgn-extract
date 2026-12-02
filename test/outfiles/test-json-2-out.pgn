@@ -1,0 +1,72 @@
+[
+{
+"Event" : "Game 1",
+"Site" : "Test",
+"Date" : "2020.01.01",
+"Round" : "1",
+"White" : "Alpha Player",
+"Black" : "Beta Player",
+"Result" : "0-1",
+"WhiteElo" : "2000",
+"BlackElo" : "2100",
+
+"Moves":[{ "move" : "f2f3" }, { "move" : "e7e5" }, { "move" : "g2g4" }, { "move" : "d8h4#" }]
+
+},
+{
+"Event" : "Game 2",
+"Site" : "Test",
+"Date" : "2020.01.02",
+"Round" : "2",
+"White" : "Gamma Player",
+"Black" : "Delta Player",
+"Result" : "1-0",
+"WhiteElo" : "1500",
+"BlackElo" : "1400",
+
+"Moves":[{ "move" : "e2e4" }, { "move" : "e7e5" }, { "move" : "f1c4" }, { "move" : "b8c6" }, { "move" : "d1h5" }, { "move" : "g8f6" }, { "move" : "h5f7#" }]
+
+},
+{
+"Event" : "Game 3",
+"Site" : "Test",
+"Date" : "2020.01.03",
+"Round" : "3",
+"White" : "Alpha Player",
+"Black" : "Gamma Player",
+"Result" : "1/2-1/2",
+"WhiteElo" : "2200",
+"BlackElo" : "2200",
+
+"Moves":[{ "move" : "e2e4" }, { "move" : "e7e5" }, { "move" : "g1f3" }, { "move" : "b8c6" }, { "move" : "f1c4" }, { "move" : "f8c5" }, { "move" : "c2c3" }, { "move" : "g8f6" }, { "move" : "d2d3" }, { "move" : "d7d6" }, { "move" : "e1g1" }, { "move" : "e8g8" }]
+
+},
+{
+"Event" : "Game 4",
+"Site" : "Test",
+"Date" : "2020.01.04",
+"Round" : "4",
+"White" : "Delta Player",
+"Black" : "Beta Player",
+"Result" : "1-0",
+"WhiteElo" : "1800",
+"BlackElo" : "1900",
+
+"Moves":[{ "move" : "d2d4" }, { "move" : "d7d5" }, { "move" : "c2c4" }, { "move" : "e7e6" }, { "move" : "b1c3" }, { "move" : "g8f6" }, { "move" : "c1g5", "nags" : ["$1"]  }, { "move" : "f8e7" }, { "move" : "e2e3" }, { "move" : "e8g8" }, { "move" : "g1f3" }, { "move" : "b8d7" }, { "move" : "a1c1" }, { "move" : "c7c6" }, { "move" : "f1d3" }, { "move" : "d5c4" }, { "move" : "d3c4" }, { "move" : "f6d5" }, { "move" : "g5e7" }, { "move" : "d8e7" }]
+
+},
+{
+"Event" : "Game 5",
+"Site" : "Test",
+"Date" : "2020.01.05",
+"Round" : "5",
+"White" : "Beta Player",
+"Black" : "Alpha Player",
+"Result" : "1/2-1/2",
+"SetUp" : "1",
+"FEN" : "4k3/8/8/8/8/8/1n6/B3K3 w - - 0 1",
+
+"Moves":[{ "move" : "a1b2" }, { "move" : "e8d7" }]
+
+}
+]

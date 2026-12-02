@@ -1,0 +1,12 @@
+[Event "Game 5"]
+[Site "Test"]
+[Date "2020.01.05"]
+[Round "5"]
+[White "Beta Player"]
+[Black "Alpha Player"]
+[Result "1/2-1/2"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/1n6/B3K3 w - - 0 1"]
+
+1. Bxb2 Kd7 1/2-1/2
+

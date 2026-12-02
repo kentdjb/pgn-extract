@@ -1,0 +1,32 @@
+[Event "Blitz"]
+[Site "Test"]
+[Date "2020.09.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+[TimeControl "180+2"]
+
+1. e4 e5 1-0
+
+[Event "Classical"]
+[Site "Test"]
+[Date "2020.09.02"]
+[Round "2"]
+[White "C"]
+[Black "D"]
+[Result "0-1"]
+[TimeControl "40/7200"]
+
+1. d4 d5 0-1
+
+[Event "Rapid"]
+[Site "Test"]
+[Date "2020.09.03"]
+[Round "3"]
+[White "E"]
+[Black "F"]
+[Result "1/2-1/2"]
+[TimeControl "900+10"]
+
+1. c4 c5 1/2-1/2

@@ -1,0 +1,29 @@
+[Event "Good 1"]
+[Site "Test"]
+[Date "2020.02.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 1-0
+
+[Event "Broken"]
+[Site "Test"]
+[Date "2020.02.02"]
+[Round "2"]
+[White "C"]
+[Black "D"]
+[Result "1-0"]
+
+1. e4 e5 2. Ke4 Nc6 3. Nf3 1-0
+
+[Event "Good 2"]
+[Site "Test"]
+[Date "2020.02.03"]
+[Round "3"]
+[White "E"]
+[Black "F"]
+[Result "0-1"]
+
+1. d4 d5 0-1

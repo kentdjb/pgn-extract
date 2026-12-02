@@ -1,0 +1,12 @@
+[Event "Game 2"]
+[Site "Test"]
+[Date "2020.01.02"]
+[Round "2"]
+[White "Gamma Player"]
+[Black "Delta Player"]
+[Result "1-0"]
+[WhiteElo "1500"]
+[BlackElo "1400"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# { Scholar's mate } 1-0
+

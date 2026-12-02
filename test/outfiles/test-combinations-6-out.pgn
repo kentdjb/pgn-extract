@@ -1,0 +1,13 @@
+[Event "Game 3"]
+[Site "Test"]
+[Date "2020.01.03"]
+[Round "3"]
+[White "Alpha Player"]
+[Black "Gamma Player"]
+[Result "1/2-1/2"]
+[WhiteElo "2200"]
+[BlackElo "2200"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O { Both castled
+} 1/2-1/2
+

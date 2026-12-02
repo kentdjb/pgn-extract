@@ -1,0 +1,11 @@
+[Event "Material 1"]
+[Site "Test"]
+[Date "2020.10.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[MaterialMatch "White"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 { MATCH } 4. Nf3 Nf6 *
+

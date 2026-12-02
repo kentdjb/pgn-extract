@@ -1,0 +1,9 @@
+[Event "Dropbefore"]
+[Site "Test"]
+[Date "2020.05.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 { THEORY ENDS } 3. Bb5 a6 4. Ba4 Nf6 *

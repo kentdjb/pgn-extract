@@ -1,0 +1,13 @@
+[Event "Game 1"]
+[Site "Test"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "Alpha Player"]
+[Black "Beta Player"]
+[Result "0-1"]
+[WhiteElo "2000"]
+[BlackElo "2100"]
+[HashCode "155404e8"]
+
+1. f3 e5 2. g4 Qh4# 0-1
+

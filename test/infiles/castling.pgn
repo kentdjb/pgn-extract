@@ -1,0 +1,6 @@
+[Event "Castling rights"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1"]
+
+1. O-O *

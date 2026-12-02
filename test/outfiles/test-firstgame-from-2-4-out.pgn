@@ -1,0 +1,27 @@
+[Event "Game 3"]
+[Site "Test"]
+[Date "2020.01.03"]
+[Round "3"]
+[White "Alpha Player"]
+[Black "Gamma Player"]
+[Result "1/2-1/2"]
+[WhiteElo "2200"]
+[BlackElo "2200"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O { Both castled
+} 1/2-1/2
+
+[Event "Game 4"]
+[Site "Test"]
+[Date "2020.01.04"]
+[Round "4"]
+[White "Delta Player"]
+[Black "Beta Player"]
+[Result "1-0"]
+[WhiteElo "1800"]
+[BlackElo "1900"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 $1 (4. Bf4 { Alternative } 4... Be7)
+4... Be7 5. e3 O-O 6. Nf3 Nbd7 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5 10. Bxe7
+Qxe7 { Even } 1-0
+

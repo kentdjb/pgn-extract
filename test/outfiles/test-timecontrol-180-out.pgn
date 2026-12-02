@@ -1,0 +1,11 @@
+[Event "Blitz"]
+[Site "Test"]
+[Date "2020.09.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+[TimeControl "180+2"]
+
+1. e4 e5 1-0
+

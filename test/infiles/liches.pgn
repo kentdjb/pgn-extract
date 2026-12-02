@@ -1,0 +1,9 @@
+[Event "Lichess style"]
+[Site "Test"]
+[Date "2020.04.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 ( { Alternative } 2. Bc4 Nc6 ) 2... Nc6 *

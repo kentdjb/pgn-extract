@@ -1,0 +1,38 @@
+[Event "Game 1"]
+[Site "Test"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "Alpha Player"]
+[Black "Beta Player"]
+[Result "0-1"]
+[WhiteElo "2000"]
+[BlackElo "2100"]
+
+1. f3 e5 2. g4 Qh4# 0-1
+
+[Event "Game 2"]
+[Site "Test"]
+[Date "2020.01.02"]
+[Round "2"]
+[White "Gamma Player"]
+[Black "Delta Player"]
+[Result "1-0"]
+[WhiteElo "1500"]
+[BlackElo "1400"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# { Scholar's mate } 1-0
+
+[Event "Game 4"]
+[Site "Test"]
+[Date "2020.01.04"]
+[Round "4"]
+[White "Delta Player"]
+[Black "Beta Player"]
+[Result "1-0"]
+[WhiteElo "1800"]
+[BlackElo "1900"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 $1 (4. Bf4 { Alternative } 4... Be7)
+4... Be7 5. e3 O-O 6. Nf3 Nbd7 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5 10. Bxe7
+Qxe7 { Even } 1-0
+

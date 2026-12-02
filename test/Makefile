@@ -47,12 +47,22 @@ all: no-flags-1 no-flags-2 test-7 test-append test-AA test-b test-p \
      test-skipmatching test-splitvariants test-nobadresults test-allownullmoves \
      test-matchplylimit test-nestedcomments test-FENPattern test-dropply \
      test-startply test-linenumbers test-seventyfive test-elodiff test-suppressmatched \
-     test-reltags test-ratedwins test-odds
+     test-reltags test-ratedwins test-odds \
+     test-gamelimit test-firstgame test-moveplylimits test-colourtomove \
+     test-piececount test-insufficient test-vanywhere test-repetition5 \
+     test-addelotags test-addfideidtags test-addfencastling test-addmatchtag \
+     test-tagsubstr test-timecontrol test-fixtagstrings test-detag \
+     test-deletesamesetup test-commented test-commentlines test-hashcomments \
+     test-lichesscommentfix test-dropbefore test-nofauxep test-quiescent \
+     test-json test-summary test-xroster test-keepbroken test-checkmate-short \
+     test-Wformats test-hashcode test-combinations \
+     test-help-version
 
 # BEWARE: This removes all PGN files in the current directory.
 # The required test PGN files are assumed to be in $(INPUT).
 clean:
-	-$(RM) *.pgn *og.txt
+	-$(RM) *.pgn *og.txt test-summary-out.txt test-fixtagstrings-nofix-out.txt \
+        test-keepbroken-1-out.txt test-fixtagstrings-out.txt test-keepbroken-2-out.txt
 
 # No flags:
 #     + No input file.
@@ -241,6 +251,41 @@ test-EE:
 	$(CMP) A.pgn $(OUTPUT)$(SEP)A.pgn
 	$(CMP) B.pgn $(OUTPUT)$(SEP)B.pgn
 	$(CMP) E.pgn $(OUTPUT)$(SEP)E.pgn
+
+# --fencommentformat with --fencomments
+#     - Input file(s): faux-ep.pgn
+#     - Expected output: test-fencommentformat-1-out.pgn, test-fencommentformat-2-out.pgn
+	echo "test-fencommentformat:"
+	$(PGN_EXTRACT) --fencomments --fencommentformat "[%s]" --quiet -otest-fencommentformat-1-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-fencommentformat-1-out.pgn $(OUTPUT)$(SEP)test-fencommentformat-1-out.pgn
+	$(PGN_EXTRACT) --fencomments --fencommentformat "FEN 100%% %s" --quiet -otest-fencommentformat-2-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-fencommentformat-2-out.pgn $(OUTPUT)$(SEP)test-fencommentformat-2-out.pgn
+# Exactly one %s is required.
+	! $(PGN_EXTRACT) --fencomments --fencommentformat "%d" --quiet $(INPUT)$(SEP)faux-ep.pgn > /dev/null 2>&1
+	! $(PGN_EXTRACT) --fencomments --fencommentformat "%s %s" --quiet $(INPUT)$(SEP)faux-ep.pgn > /dev/null 2>&1
+	! $(PGN_EXTRACT) --fencomments --fencommentformat "none" --quiet $(INPUT)$(SEP)faux-ep.pgn > /dev/null 2>&1
+
+# -E2 and -E3: output split by ECO code
+#     - Input file(s): games.pgn
+#     - Output files are opened in append mode, so they are removed first.
+#     - Expected output: A0.pgn C2.pgn C5.pgn D6.pgn noeco.pgn (-E2),
+#       A00.pgn C23.pgn C53.pgn D67.pgn noeco.pgn (-E3), kept in
+#       the E2 and E3 sub-directories of $(OUTPUT).
+	-$(RM) A0.pgn C2.pgn C5.pgn D6.pgn noeco.pgn A00.pgn C23.pgn C53.pgn D67.pgn
+	$(PGN_EXTRACT) -e$(ECO_FILE) -E2 --quiet $(INPUT)$(SEP)games.pgn
+	$(CMP) A0.pgn $(OUTPUT)$(SEP)E2$(SEP)A0.pgn
+	$(CMP) C2.pgn $(OUTPUT)$(SEP)E2$(SEP)C2.pgn
+	$(CMP) C5.pgn $(OUTPUT)$(SEP)E2$(SEP)C5.pgn
+	$(CMP) D6.pgn $(OUTPUT)$(SEP)E2$(SEP)D6.pgn
+	$(CMP) noeco.pgn $(OUTPUT)$(SEP)E2$(SEP)noeco.pgn
+	-$(RM) A0.pgn C2.pgn C5.pgn D6.pgn noeco.pgn
+	$(PGN_EXTRACT) -e$(ECO_FILE) -E3 --quiet $(INPUT)$(SEP)games.pgn
+	$(CMP) A00.pgn $(OUTPUT)$(SEP)E3$(SEP)A00.pgn
+	$(CMP) C23.pgn $(OUTPUT)$(SEP)E3$(SEP)C23.pgn
+	$(CMP) C53.pgn $(OUTPUT)$(SEP)E3$(SEP)C53.pgn
+	$(CMP) D67.pgn $(OUTPUT)$(SEP)E3$(SEP)D67.pgn
+	$(CMP) noeco.pgn $(OUTPUT)$(SEP)E3$(SEP)noeco.pgn
+	-$(RM) A00.pgn C23.pgn C53.pgn D67.pgn noeco.pgn
 
 # -f
 #     + Input files containing games.
@@ -1012,3 +1057,395 @@ test-odds:
 	echo "test-odds:"
 	$(PGN_EXTRACT) --quiet --odds --allownullmoves infiles/odds.pgn -o odds-out.pgn
 	$(CMP) odds-out.pgn $(OUTPUT)$(SEP)odds-out.pgn
+
+
+# --gamelimit
+#     - Input file(s): games.pgn
+#     - Only games up to and including the limit are processed.
+#     - Combined with a tag criterion and with --firstgame.
+#     - Expected output: test-gamelimit-*-out.pgn
+test-gamelimit:
+	echo "test-gamelimit:"
+	$(PGN_EXTRACT) --gamelimit 2 --quiet -otest-gamelimit-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-gamelimit-2-out.pgn $(OUTPUT)$(SEP)test-gamelimit-2-out.pgn
+	$(PGN_EXTRACT) --gamelimit 3 -TpAlpha --quiet -otest-gamelimit-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-gamelimit-3-out.pgn $(OUTPUT)$(SEP)test-gamelimit-3-out.pgn
+	$(PGN_EXTRACT) --firstgame 2 --gamelimit 3 --quiet -otest-gamelimit-2-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-gamelimit-2-3-out.pgn $(OUTPUT)$(SEP)test-gamelimit-2-3-out.pgn
+# A limit lower than the first game is an error.
+	! $(PGN_EXTRACT) --firstgame 4 --gamelimit 2 --quiet $(INPUT)$(SEP)games.pgn > /dev/null 2>&1
+
+# --firstgame
+#     - Input file(s): games.pgn
+#     - Games before the given number are skipped.
+#     - Combined with --stopafter, --selectonly and --skipmatching.
+#     - Expected output: test-firstgame-*-out.pgn
+test-firstgame:
+	echo "test-firstgame:"
+	$(PGN_EXTRACT) --firstgame 3 --quiet -otest-firstgame-from-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-firstgame-from-3-out.pgn $(OUTPUT)$(SEP)test-firstgame-from-3-out.pgn
+	$(PGN_EXTRACT) --firstgame 2 --stopafter 1 -TpAlpha --quiet -otest-firstgame-from-2-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-firstgame-from-2-1-out.pgn $(OUTPUT)$(SEP)test-firstgame-from-2-1-out.pgn
+	$(PGN_EXTRACT) --firstgame 2 --selectonly 1,3 --quiet -otest-firstgame-from-2-1-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-firstgame-from-2-1-3-out.pgn $(OUTPUT)$(SEP)test-firstgame-from-2-1-3-out.pgn
+	$(PGN_EXTRACT) --firstgame 2 --skipmatching 1 --gamelimit 4 --quiet -otest-firstgame-from-2-4-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-firstgame-from-2-4-out.pgn $(OUTPUT)$(SEP)test-firstgame-from-2-4-out.pgn
+
+# --minmoves, --maxmoves, --minply, --maxply
+#     - Input file(s): games.pgn
+#     - Games are selected by their length in moves or ply, including
+#       combinations of a lower and an upper bound.
+#     - Expected output: test-min/maxmoves-*-out.pgn
+test-moveplylimits:
+	echo "test-moveplylimits:"
+	$(PGN_EXTRACT) --minmoves 6 --quiet -otest-minmoves-6-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-minmoves-6-out.pgn $(OUTPUT)$(SEP)test-minmoves-6-out.pgn
+	$(PGN_EXTRACT) --maxmoves 2 --quiet -otest-maxmoves-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-maxmoves-2-out.pgn $(OUTPUT)$(SEP)test-maxmoves-2-out.pgn
+	$(PGN_EXTRACT) --minmoves 3 --maxmoves 4 --quiet -otest-min-3-max-4-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-min-3-max-4-out.pgn $(OUTPUT)$(SEP)test-min-3-max-4-out.pgn
+	$(PGN_EXTRACT) --minply 12 --maxply 12 --quiet -otest-min-12-max-12-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-min-12-max-12-out.pgn $(OUTPUT)$(SEP)test-min-12-max-12-out.pgn
+	$(PGN_EXTRACT) --minply 5 --maxply 8 --quiet -otest-minply-5-maxply-8-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-minply-5-maxply-8-out.pgn $(OUTPUT)$(SEP)test-minply-5-maxply-8-out.pgn
+
+# --wtm, --btm
+#     - Input file(s): games.pgn
+#     - The FEN position criterion only matches when the given side is to move.
+#     - Expected output: test-colourtomove-1-out.pgn, test-colourtomove-2-out.pgn
+#       The other two combinations must produce no games.
+test-colourtomove:
+	echo "test-colourtomove:"
+	$(PGN_EXTRACT) --btm -Tf"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR" --markmatches M --quiet -otest-blacktomove-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-blacktomove-1-out.pgn $(OUTPUT)$(SEP)test-blacktomove-1-out.pgn
+	$(PGN_EXTRACT) --wtm -Tf"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR" --markmatches M --quiet -otest-whitetomove-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-whitetomove-2-out.pgn $(OUTPUT)$(SEP)test-whitetomove-2-out.pgn
+	$(PGN_EXTRACT) --wtm -Tf"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR" --quiet -otest-whitetomove-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-whitetomove-3-out.pgn $(OUTPUT)$(SEP)empty.pgn
+	$(PGN_EXTRACT) --btm -Tf"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR" --quiet -otest-blacktomove-4-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-blacktomove-4-out.pgn $(OUTPUT)$(SEP)empty.pgn
+
+# --piececount
+#     - Input file(s): games.pgn
+#     - Games that reach a position with exactly the given number of pieces.
+#     - Expected output: test-piececount-1-out.pgn, test-piececount-2-out.pgn
+test-piececount:
+	echo "test-piececount:"
+	$(PGN_EXTRACT) --piececount 3 --quiet -otest-piececount-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-piececount-3-out.pgn $(OUTPUT)$(SEP)test-piececount-3-out.pgn
+	$(PGN_EXTRACT) --piececount 31 --quiet -otest-piececount-31-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-piececount-31-out.pgn $(OUTPUT)$(SEP)test-piececount-31-out.pgn
+	$(PGN_EXTRACT) --piececount 2 --quiet -otest-piececount-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-piececount-2-out.pgn $(OUTPUT)$(SEP)empty.pgn
+# The count must be at least 2.
+	! $(PGN_EXTRACT) --piececount 1 --quiet $(INPUT)$(SEP)games.pgn > /dev/null 2>&1
+
+# --insufficient
+#     - Input file(s): games.pgn
+#     - Only games ending with insufficient mating material.
+#     - Expected output: test-insufficient-out.pgn
+test-insufficient:
+	echo "test-insufficient:"
+	$(PGN_EXTRACT) --insufficient --quiet -otest-insufficient-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-insufficient-out.pgn $(OUTPUT)$(SEP)test-insufficient-out.pgn
+
+# -v with --vanywhere
+#     - Input file(s): vanywhere.pgn, vars.txt
+#     - Without --vanywhere the variation must start the game. With it,
+#       the variation may occur anywhere.
+#     - Expected output: test-vanywhere-out.pgn
+test-vanywhere:
+	echo "test-vanywhere:"
+	$(PGN_EXTRACT) -v$(INPUT)$(SEP)vars.txt --markmatches V --quiet -otest-vanywhere-0-out.pgn $(INPUT)$(SEP)vanywhere.pgn
+	$(CMP) test-vanywhere-0-out.pgn $(OUTPUT)$(SEP)empty.pgn
+	$(PGN_EXTRACT) -v$(INPUT)$(SEP)vars.txt --vanywhere --markmatches V --quiet -otest-vanywhere-out.pgn $(INPUT)$(SEP)vanywhere.pgn
+	$(CMP) test-vanywhere-out.pgn $(OUTPUT)$(SEP)test-vanywhere-out.pgn
+
+# --repetition5
+#     - Input file(s): repetitions.pgn
+#     - Only games with a five-fold repetition; --repetition also matches
+#       the game with a three-fold repetition.
+#     - Expected output: test-repetition5-1-out.pgn, test-repetition5-2-out.pgn
+test-repetition5:
+	echo "test-repetition5:"
+	$(PGN_EXTRACT) --repetition5 --quiet -otest-repetition5-1-out.pgn $(INPUT)$(SEP)repetitions.pgn
+	$(CMP) test-repetition5-1-out.pgn $(OUTPUT)$(SEP)test-repetition5-1-out.pgn
+	$(PGN_EXTRACT) --repetition --quiet -otest-repetition5-2-out.pgn $(INPUT)$(SEP)repetitions.pgn
+	$(CMP) test-repetition5-2-out.pgn $(OUTPUT)$(SEP)test-repetition5-2-out.pgn
+
+# --addelotags
+#     - Input file(s): noratings.pgn, elo.tsv
+#     - WhiteElo and BlackElo tags are added from the rating file.
+#     - Expected output: test-addelotags-out.pgn
+test-addelotags:
+	echo "test-addelotags:"
+	$(PGN_EXTRACT) --addelotags $(INPUT)$(SEP)elo.tsv --quiet -otest-addelotags-out.pgn $(INPUT)$(SEP)noratings.pgn
+	$(CMP) test-addelotags-out.pgn $(OUTPUT)$(SEP)test-addelotags-out.pgn
+	! $(PGN_EXTRACT) --addelotags $(INPUT)$(SEP)missing.tsv --quiet $(INPUT)$(SEP)noratings.pgn > /dev/null 2>&1
+
+# --addfideidtags, also together with --addelotags
+#     - Input file(s): noratings.pgn, ids.tsv, elo.tsv
+#     - Expected output: test-addfideidtags-1-out.pgn, test-addfideidtags-2-out.pgn
+test-addfideidtags:
+	echo "test-addfideidtags:"
+	$(PGN_EXTRACT) --addfideidtags $(INPUT)$(SEP)ids.tsv --quiet -otest-addfideidtags-1-out.pgn $(INPUT)$(SEP)noratings.pgn
+	$(CMP) test-addfideidtags-1-out.pgn $(OUTPUT)$(SEP)test-addfideidtags-1-out.pgn
+	$(PGN_EXTRACT) --addelotags $(INPUT)$(SEP)elo.tsv --addfideidtags $(INPUT)$(SEP)ids.tsv --quiet -otest-addfideidtags-2-out.pgn $(INPUT)$(SEP)noratings.pgn
+	$(CMP) test-addfideidtags-2-out.pgn $(OUTPUT)$(SEP)test-addfideidtags-2-out.pgn
+	! $(PGN_EXTRACT) --addfideidtags $(INPUT)$(SEP)missing.tsv --quiet $(INPUT)$(SEP)noratings.pgn > /dev/null 2>&1
+
+# --addfencastling
+#     - Input file(s): castling.pgn
+#     - Missing castling rights are added to the FEN tag.
+#     - Expected output: test-addfencastling-out.pgn
+test-addfencastling:
+	echo "test-addfencastling:"
+	$(PGN_EXTRACT) --addfencastling --quiet -otest-addfencastling-out.pgn $(INPUT)$(SEP)castling.pgn
+	$(CMP) test-addfencastling-out.pgn $(OUTPUT)$(SEP)test-addfencastling-out.pgn
+
+# --addmatchtag with --materialz and --materialy
+#     - Input file(s): material.pgn
+#     - A MaterialMatch tag records the side that matched.
+#     - Expected output: test-addmatchtag-1-out.pgn, test-addmatchtag-2-out.pgn
+test-addmatchtag:
+	echo "test-addmatchtag:"
+	$(PGN_EXTRACT) --materialz "qr2b2n2p7 qr2b2n2p7" --addmatchtag --markmatches MATCH --quiet -otest-addmatchtag-z-out.pgn $(INPUT)$(SEP)material.pgn
+	$(CMP) test-addmatchtag-z-out.pgn $(OUTPUT)$(SEP)test-addmatchtag-z-out.pgn
+	$(PGN_EXTRACT) --materialy "qr2b2n2p8 qr2b2n2p8" --addmatchtag --markmatches MATCH --quiet -otest-addmatchtag-y-out.pgn $(INPUT)$(SEP)material.pgn
+	$(CMP) test-addmatchtag-y-out.pgn $(OUTPUT)$(SEP)test-addmatchtag-y-out.pgn
+
+# --tagsubstr with -T and -t
+#     - Input file(s): games.pgn, tagsubstr.txt
+#     - Without --tagsubstr a tag value is only matched at its start.
+#     - Expected output: test-tagsubstr-1-out.pgn to test-tagsubstr-4-out.pgn
+test-tagsubstr:
+	echo "test-tagsubstr:"
+	$(PGN_EXTRACT) -TpPlayer --quiet -otest-tagsubstr-nomatch-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-tagsubstr-nomatch-1-out.pgn $(OUTPUT)$(SEP)empty.pgn
+	$(PGN_EXTRACT) --tagsubstr -TpPlayer --quiet -otest-tagsubstr-match-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-tagsubstr-match-1-out.pgn $(OUTPUT)$(SEP)test-tagsubstr-match-1-out.pgn
+	$(PGN_EXTRACT) -t$(INPUT)$(SEP)tagsubstr.txt --quiet -otest-tagsubstr-nomatch-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-tagsubstr-nomatch-3-out.pgn $(OUTPUT)$(SEP)empty.pgn
+	$(PGN_EXTRACT) --tagsubstr -t$(INPUT)$(SEP)tagsubstr.txt --quiet -otest-tagsubstr-match-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-tagsubstr-match-2-out.pgn $(OUTPUT)$(SEP)test-tagsubstr-match-2-out.pgn
+
+# -Tt (TimeControl) and relational TimeControl matching with -t
+#     - Input file(s): timecontrol.pgn, timecontrol.txt
+#     - Expected output: test-timecontrol-1-out.pgn, test-timecontrol-2-out.pgn
+test-timecontrol:
+	echo "test-timecontrol:"
+	$(PGN_EXTRACT) -Tt180 --quiet -otest-timecontrol-180-out.pgn $(INPUT)$(SEP)timecontrol.pgn
+	$(CMP) test-timecontrol-180-out.pgn $(OUTPUT)$(SEP)test-timecontrol-180-out.pgn
+	$(PGN_EXTRACT) -t$(INPUT)$(SEP)timecontrol.txt --quiet -otest-timecontrol-900plus-out.pgn $(INPUT)$(SEP)timecontrol.pgn
+	$(CMP) test-timecontrol-900plus-out.pgn $(OUTPUT)$(SEP)test-timecontrol-900plus-out.pgn
+
+# --fixtagstrings
+#     - Input file(s): badtag.pgn
+#     - A tag string containing unescaped double quotes is repaired.
+#       Without the option, a diagnostic is produced and the tag is damaged.
+#     - Expected output: test-fixtagstrings-out.pgn
+test-fixtagstrings:
+	echo "test-fixtagstrings:"
+	$(PGN_EXTRACT) --fixtagstrings --quiet -otest-fixtagstrings-out.pgn -ltest-fixtagstrings-out.txt $(INPUT)$(SEP)badtag.pgn
+	$(CMP) test-fixtagstrings-out.pgn $(OUTPUT)$(SEP)test-fixtagstrings-out.pgn
+	$(PGN_EXTRACT) --quiet -otest-fixtagstrings-nofix-out.pgn -ltest-fixtagstrings-nofix-out.txt $(INPUT)$(SEP)badtag.pgn
+	! cmp -s test-fixtagstrings-nofix-out.pgn test-fixtagstrings-out.pgn
+
+# --detag, including repeated use
+#     - Input file(s): games.pgn
+#     - Expected output: test-detag-Site-out.pgn, test-detag-multiple-out.pgn
+test-detag:
+	echo "test-detag:"
+	$(PGN_EXTRACT) --detag Site --quiet -otest-detag-Site-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-detag-Site-out.pgn $(OUTPUT)$(SEP)test-detag-Site-out.pgn
+	$(PGN_EXTRACT) --detag Site --detag Round --detag WhiteElo --quiet -otest-detag-multiple-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-detag-multiple-out.pgn $(OUTPUT)$(SEP)test-detag-multiple-out.pgn
+
+# --deletesamesetup
+#     - Input file(s): setups.pgn
+#     - A game with the same initial position as an earlier game is dropped.
+#     - Expected output: test-deletesamesetup-out.pgn
+test-deletesamesetup:
+	echo "test-deletesamesetup:"
+	$(PGN_EXTRACT) --deletesamesetup --quiet -otest-deletesamesetup-out.pgn $(INPUT)$(SEP)setups.pgn
+	$(CMP) test-deletesamesetup-out.pgn $(OUTPUT)$(SEP)test-deletesamesetup-out.pgn
+
+# --commented
+#     - Input file(s): games.pgn
+#     - Only games with at least one comment; combined with -V and -N.
+#     - Expected output: test-commented-1-out.pgn, test-commented-2-out.pgn
+test-commented:
+	echo "test-commented:"
+	$(PGN_EXTRACT) --commented --quiet -otest-commented-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-commented-1-out.pgn $(OUTPUT)$(SEP)test-commented-1-out.pgn
+	$(PGN_EXTRACT) --commented -V -N --quiet -otest-commented-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-commented-2-out.pgn $(OUTPUT)$(SEP)test-commented-2-out.pgn
+# Comments are required, so -C clashes with --commented.
+	! $(PGN_EXTRACT) --commented -C --quiet $(INPUT)$(SEP)games.pgn > /dev/null 2>&1
+
+# --commentlines
+#     - Input file(s): games.pgn
+#     - Expected output: test-commentlines-out.pgn
+test-commentlines:
+	echo "test-commentlines:"
+	$(PGN_EXTRACT) --commentlines --quiet -otest-commentlines-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-commentlines-out.pgn $(OUTPUT)$(SEP)test-commentlines-out.pgn
+
+# --hashcomments
+#     - Input file(s): faux-ep.pgn
+#     - Expected output: test-hashcomments-out.pgn
+test-hashcomments:
+	echo "test-hashcomments:"
+	$(PGN_EXTRACT) --hashcomments --quiet -otest-hashcomments-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-hashcomments-out.pgn $(OUTPUT)$(SEP)test-hashcomments-out.pgn
+
+# --lichesscommentfix
+#     - Input file(s): liches.pgn
+#     - Expected output: test-lichesscommentfix-out.pgn
+test-lichesscommentfix:
+	echo "test-lichesscommentfix:"
+	$(PGN_EXTRACT) --lichesscommentfix --quiet -otest-lichesscommentfix-out.pgn $(INPUT)$(SEP)liches.pgn
+	$(CMP) test-lichesscommentfix-out.pgn $(OUTPUT)$(SEP)test-lichesscommentfix-out.pgn
+
+# --dropbefore
+#     - Input file(s): dropbefore.pgn
+#     - Plies before the matching comment are dropped; combined with
+#       --addhashcode and --plycount.
+#     - Expected output: test-dropbefore-1-out.pgn, test-dropbefore-2-out.pgn
+test-dropbefore:
+	echo "test-dropbefore:"
+	$(PGN_EXTRACT) --dropbefore "THEORY ENDS" --quiet -otest-dropbefore-1-out.pgn $(INPUT)$(SEP)dropbefore.pgn
+	$(CMP) test-dropbefore-1-out.pgn $(OUTPUT)$(SEP)test-dropbefore-1-out.pgn
+	$(PGN_EXTRACT) --dropbefore "THEORY ENDS" --plycount --addhashcode --quiet -otest-dropbefore-2-out.pgn $(INPUT)$(SEP)dropbefore.pgn
+	$(CMP) test-dropbefore-2-out.pgn $(OUTPUT)$(SEP)test-dropbefore-2-out.pgn
+
+# --nofauxep with --fencomments
+#     - Input file(s): faux-ep.pgn
+#     - Expected output: test-nofauxep-1-out.pgn, test-nofauxep-2-out.pgn
+test-nofauxep:
+	echo "test-nofauxep:"
+	$(PGN_EXTRACT) --fencomments --quiet -otest-nofauxep-1-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-nofauxep-1-out.pgn $(OUTPUT)$(SEP)test-nofauxep-1-out.pgn
+	$(PGN_EXTRACT) --fencomments --nofauxep --quiet -otest-nofauxep-2-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-nofauxep-2-out.pgn $(OUTPUT)$(SEP)test-nofauxep-2-out.pgn
+
+# --quiescent with --plylimit
+#     - Input file(s): games.pgn
+#     - Output continues past the ply limit until the required number of
+#       quiet moves has been seen.
+#     - Expected output: test-quiescent-0-out.pgn, test-quiescent-3-out.pgn
+test-quiescent:
+	echo "test-quiescent:"
+	$(PGN_EXTRACT) --plylimit 16 --quiescent 0 --quiet -otest-quiescent-0-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-quiescent-0-out.pgn $(OUTPUT)$(SEP)test-quiescent-0-out.pgn
+	$(PGN_EXTRACT) --plylimit 16 --quiescent 3 --quiet -otest-quiescent-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-quiescent-3-out.pgn $(OUTPUT)$(SEP)test-quiescent-3-out.pgn
+
+# --json, alone and combined with other output options
+#     - Input file(s): games.pgn
+#     - Expected output: test-json-1-out.pgn to test-json-3-out.pgn
+test-json:
+	echo "test-json:"
+	$(PGN_EXTRACT) --json --quiet -otest-json-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-json-1-out.pgn $(OUTPUT)$(SEP)test-json-1-out.pgn
+	$(PGN_EXTRACT) --json -Wlalg --quiet -otest-json-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-json-2-out.pgn $(OUTPUT)$(SEP)test-json-2-out.pgn
+	$(PGN_EXTRACT) --json -V -N -C -TpAlpha --quiet -otest-json-3-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-json-3-out.pgn $(OUTPUT)$(SEP)test-json-3-out.pgn
+
+# --summary
+#     - Input file(s): games.pgn
+#     - The number of matched games is reported in the log file.
+#     - Expected output: test-summary-out.txt
+test-summary:
+	echo "test-summary:"
+	$(PGN_EXTRACT) --summary -TpAlpha -otest-summary-out.pgn -ltest-summary-out.txt $(INPUT)$(SEP)games.pgn
+	grep "3 games matched out of 5" test-summary-out.txt
+
+# --xroster with -R
+#     - Input file(s): games.pgn, xroster.txt
+#     - Only the tags listed in the roster file are output.
+#     - Expected output: test-xroster-1-out.pgn, test-xroster-2-out.pgn
+test-xroster:
+	echo "test-xroster:"
+	$(PGN_EXTRACT) --xroster -R$(INPUT)$(SEP)xroster.txt --quiet -otest-xroster-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-xroster-1-out.pgn $(OUTPUT)$(SEP)test-xroster-1-out.pgn
+	$(PGN_EXTRACT) --xroster -R$(INPUT)$(SEP)xroster.txt --notags --quiet -otest-xroster-2-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-xroster-2-out.pgn $(OUTPUT)$(SEP)test-xroster-2-out.pgn
+# --xroster clashes with -7.
+	! $(PGN_EXTRACT) -7 --xroster --quiet $(INPUT)$(SEP)games.pgn > /dev/null 2>&1
+
+# --keepbroken, alone and with a log file
+#     - Input file(s): broken.pgn
+#     - Expected output: test-keepbroken-1-out.pgn, test-keepbroken-2-out.pgn
+test-keepbroken:
+	echo "test-keepbroken:"
+	$(PGN_EXTRACT) --keepbroken --quiet -otest-keepbroken-1-out.pgn -ltest-keepbroken-1-out.txt $(INPUT)$(SEP)broken.pgn
+	$(CMP) test-keepbroken-1-out.pgn $(OUTPUT)$(SEP)test-keepbroken-1-out.pgn
+	grep "Failed to make move" test-keepbroken-1-out.txt
+	$(PGN_EXTRACT) --quiet -otest-keepbroken-2-out.pgn -ltest-keepbroken-2-out.txt $(INPUT)$(SEP)broken.pgn
+	$(CMP) test-keepbroken-2-out.pgn $(OUTPUT)$(SEP)test-keepbroken-2-out.pgn
+
+# -M, the short form of --checkmate
+#     - Input file(s): games.pgn
+#     - Expected output: test-checkmate-short-out.pgn
+test-checkmate-short:
+	echo "test-checkmate-short:"
+	$(PGN_EXTRACT) -M --quiet -otest-checkmate-short-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-checkmate-short-out.pgn $(OUTPUT)$(SEP)test-checkmate-short-out.pgn
+
+# Output formats not covered elsewhere: -W (input format), -Wcm, -Wfen
+#     - Input file(s): faux-ep.pgn, games.pgn
+#     - Expected output: test-Wformats-W-out.pgn to test-Wformats-3-out.pgn
+test-Wformats:
+	echo "test-Wformats:"
+	$(PGN_EXTRACT) -W --quiet -otest-Wformats-W-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-Wformats-W-out.pgn $(OUTPUT)$(SEP)test-Wformats-W-out.pgn
+	$(PGN_EXTRACT) -Wcm --quiet -otest-Wformats-cm-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-Wformats-cm-out.pgn $(OUTPUT)$(SEP)test-Wformats-cm-out.pgn
+	$(PGN_EXTRACT) -Wfen --quiet -otest-Wformats-fen-out.pgn $(INPUT)$(SEP)faux-ep.pgn
+	$(CMP) test-Wformats-fen-out.pgn $(OUTPUT)$(SEP)test-Wformats-fen-out.pgn
+
+
+# -Th: match on the HashCode tag added by --addhashcode
+#     - Input file(s): games.pgn
+#     - Expected output: test-hashcode-out.pgn
+test-hashcode:
+	echo "test-hashcode:"
+	$(PGN_EXTRACT) --addhashcode --quiet -otest-hashcode-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(PGN_EXTRACT) -Th`grep -m1 HashCode test-hashcode-1-out.pgn | cut -d'"' -f2` --quiet -otest-hashcode-out.pgn test-hashcode-1-out.pgn
+	$(CMP) test-hashcode-out.pgn $(OUTPUT)$(SEP)test-hashcode-out.pgn
+
+# Combinations of options.
+#     - Input file(s): games.pgn, setups.pgn, filelist.txt, args-a.txt, args-b.txt
+#     - Expected output: test-combinations-1-out.pgn to test-combinations-6-out.pgn
+test-combinations:
+	echo "test-combinations:"
+# Several argument files in one run: between 3 and 4 moves.
+	$(PGN_EXTRACT) -A$(INPUT)$(SEP)args-a.txt -A$(INPUT)$(SEP)args-b.txt --quiet -otest-combinations-1-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-combinations-1-out.pgn $(OUTPUT)$(SEP)test-combinations-1-out.pgn
+# A list of input files with a game limit.
+	$(PGN_EXTRACT) -f$(INPUT)$(SEP)filelist.txt --gamelimit 6 --quiet -otest-combinations-2-out.pgn
+	$(CMP) test-combinations-2-out.pgn $(OUTPUT)$(SEP)test-combinations-2-out.pgn
+# Duplicate suppression combined with an output format.
+	$(PGN_EXTRACT) -D -Wlalg --quiet -otest-combinations-3-out.pgn $(INPUT)$(SEP)games.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-combinations-3-out.pgn $(OUTPUT)$(SEP)test-combinations-3-out.pgn
+# Variation splitting with a narrow line width.
+	$(PGN_EXTRACT) --splitvariants -w30 --quiet -otest-combinations-4-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-combinations-4-out.pgn $(OUTPUT)$(SEP)test-combinations-4-out.pgn
+# Several output-suppression options together.
+	$(PGN_EXTRACT) --nochecks -Wlalg -N -V -C --nomovenumbers --noresults --quiet -otest-combinations-5-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-combinations-5-out.pgn $(OUTPUT)$(SEP)test-combinations-5-out.pgn
+# Matched and unmatched games to different files with a game range.
+	$(PGN_EXTRACT) -TpAlpha --firstgame 2 --gamelimit 4 -ntest-combinations-6-unmatched.pgn --quiet -otest-combinations-6-out.pgn $(INPUT)$(SEP)games.pgn
+	$(CMP) test-combinations-6-out.pgn $(OUTPUT)$(SEP)test-combinations-6-out.pgn
+	$(CMP) test-combinations-6-unmatched.pgn $(OUTPUT)$(SEP)test-combinations-6-unmatched.pgn
+
+# -?, --help and --version
+#     - These produce output on the log file (stderr), so only the
+#       exit status and expected content are checked.
+test-help-version:
+	echo "test-help-version:"
+	$(PGN_EXTRACT) "-?" 2>&1 | grep "Usage: pgn-extract"
+	$(PGN_EXTRACT) --help 2>&1 | grep "Usage: pgn-extract"
+	$(PGN_EXTRACT) --version 2>&1 | grep "^pgn-extract v"
